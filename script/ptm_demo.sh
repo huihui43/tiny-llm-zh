@@ -2,26 +2,23 @@
 
 set -x
 
-# export CUDA_VISIBLE_DEVICES="4,5,6,7"
+export CUDA_VISIBLE_DEVICES="0,1"
 
-source /home/.bashrc
-source /home/miniconda3/etc/profile.d/conda.sh
-conda activate md_llm
-which python
+source /home/huihui43/project/tiny-llm-zh/.venv/bin/activate
 
 function killall {                                                                                                                                                                                      
     echo `ps -ef | grep $1 | grep -v grep | awk '{print $2}'`
     ps -ef | grep $1 | grep -v grep | awk '{print $2}' |xargs kill -9
 }
 
-WORK_DIR="/personal/tiny-llm-zh"
+WORK_DIR="/home/huihui43/project/tiny-llm-zh/"
 cd ${WORK_DIR}
 
 
 # 常见参数
 N_NODES=1
-N_GPUS=8
-MBS=32 # 单卡bs
+N_GPUS=2
+MBS=8 # 单卡bs
 GAS=1 # 梯度累积
 GRAD_CLIP=1     # 梯度裁剪
 RANK=0
@@ -42,7 +39,7 @@ RESUME="False"
 
 # 数据
 MODE="ptm" # [ptm, sft, rm, rl]
-DATASET_DIR_OR_PATH="data/pre_train"
+DATASET_DIR_OR_PATH="/home/huihui43/project/tiny-llm-zh/data/pre_train/webnovel_wiki_zhihu_merged.bin"
 BASE_MODEL_PATH="test"
 
 MODEL_SIZE="92m" # [16m, 42m, 92m, 210m, 440m]

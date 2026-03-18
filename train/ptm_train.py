@@ -6,6 +6,9 @@ import sys
 import math
 import json
 from dataclasses import dataclass, field
+
+# Add project root to path to import from utils
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # from itertools import chain
 from typing import Optional, List, Dict, Any, Mapping
 # from pathlib import Path
@@ -173,8 +176,13 @@ def main():
                 if file.endswith('.bin'):
                     bin_files_paths.append(os.path.abspath(os.path.join(root, file)))
         return bin_files_paths
-    # data_path_list = glob.glob(os.path.join(script_args.dataset_dir_or_path, '*.bin'))
-    data_path_list = get_bin_files_abs_paths(script_args.dataset_dir_or_path)
+    
+    # Handle both file path and directory path
+    if os.path.isfile(script_args.dataset_dir_or_path):
+        data_path_list = [script_args.dataset_dir_or_path]
+    else:
+        data_path_list = get_bin_files_abs_paths(script_args.dataset_dir_or_path)
+    
     if len(data_path_list) == 0:
         logger.error("***************NO INPUT DATA********************")
     

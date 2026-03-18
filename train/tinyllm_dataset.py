@@ -1,4 +1,5 @@
 import os
+import sys
 import pickle
 import jsonlines
 import hashlib
@@ -9,6 +10,10 @@ from typing import Optional, Dict
 from torch.utils.data import Dataset, DataLoader
 import torch
 from sklearn.model_selection import train_test_split
+
+# Add project root to path to import from utils
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 from utils.chatglm3_tokenizer.tokenization_chatglm import ChatGLMTokenizer
 from datasets import load_dataset
 import datasets
@@ -30,6 +35,7 @@ class PTMDataset(Dataset):
                     data = np.fromfile(f, dtype=np.uint16)
                     data_list.append(data)
             data = np.concatenate(data_list)
+
             data = data[:max_length * int(len(data) / max_length)]
             #np.random.shuffle(data)
             self.data = data.reshape(-1, max_length)
