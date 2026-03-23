@@ -18,7 +18,7 @@ cd ${WORK_DIR}
 # 常见参数
 N_NODES=1
 N_GPUS=2
-MBS=8 # 单卡bs
+MBS=16 # 单卡bs
 GAS=1 # 梯度累积
 GRAD_CLIP=1     # 梯度裁剪
 RANK=0
@@ -29,11 +29,11 @@ LR=3e-4 # 初始学习率
 LR_SCHEDULER_TYPE="cosine"
 WARMUP_RATION=0.05
 
-TRAIN_EPOCHS=5          # 训练轮次
+TRAIN_EPOCHS=1          # 训练轮次
 LOGGING_STEPS=100       # 记录日志步数
 CKPT_SAVE_STEPS=10000    # ckpt保存步数
 
-SEED=12
+SEED=43
 DS_DTYPE="fp16" # [fp16, bf16]
 RESUME="False"
 

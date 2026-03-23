@@ -23,9 +23,9 @@ from transformers.utils.versions import require_version
 from sklearn.metrics import accuracy_score
 from transformers.trainer_utils import PREFIX_CHECKPOINT_DIR
 
-from configuration_tinyllm import TinyllmConfig
-from modeling_tinyllm import TinyllmForCausalLM
-from tinyllm_dataset import SFTDataset
+from .configuration_tinyllm import TinyllmConfig
+from .modeling_tinyllm import TinyllmForCausalLM
+from .tinyllm_dataset import SFTDataset
 from utils.chatglm3_tokenizer.tokenization_chatglm import ChatGLMTokenizer
 
 MODEL_CONFIG_CLASSES = list(MODEL_FOR_CAUSAL_LM_MAPPING.keys())
@@ -94,6 +94,11 @@ class ScriptArguments:
         metadata={"help": "SFT train, the base model path"}
     )
     
+    tokenizer_path : Optional[str] = field(
+        default="utils/chatglm3_tokenizer", 
+        metadata={"help": "tokenizer path"}
+    )
+    
 def data_collator_fn(examples):
     # 将所有样本的输入 (`X`) 和标签 (`Y`) 分别堆叠
     input_ids = torch.stack([example[0] for example in examples])
@@ -139,7 +144,7 @@ def main():
     
     # init model
     tokenizer = transformers.AutoTokenizer.from_pretrained(
-        script_args.base_model_path,
+        script_args.tokenizer_path,
         use_fast=False,
         trust_remote_code=True,
         model_max_length=model_args.max_position_embeddings

@@ -2,25 +2,25 @@
 
 set -x
 
-# export CUDA_VISIBLE_DEVICES="1,2,3,4,5,6,7"
 
-source /home/.bashrc
-source /home/miniconda3/etc/profile.d/conda.sh
-conda activate md_llm
-which python
+export CUDA_VISIBLE_DEVICES="0,1"
+
+source /home/huihui43/project/tiny-llm-zh/.venv/bin/activate
+
 
 function killall {                                                                                                                                                                                      
     echo `ps -ef | grep $1 | grep -v grep | awk '{print $2}'`
     ps -ef | grep $1 | grep -v grep | awk '{print $2}' |xargs kill -9
 }
 
-WORK_DIR="/personal/tiny-llm-zh"
+
+WORK_DIR="/home/huihui43/project/tiny-llm-zh/"
 cd ${WORK_DIR}
 
 # 常见参数
 N_NODES=1
-N_GPUS=8
-MBS=32 # 单卡bs
+N_GPUS=2
+MBS=16 # 单卡bs
 GAS=1 # 梯度累积
 GRAD_CLIP=1     # 梯度裁剪
 RANK=0
@@ -31,18 +31,19 @@ LR=3e-4 # 初始学习率
 LR_SCHEDULER_TYPE="cosine"
 WARMUP_RATION=0.03
 
-TRAIN_EPOCHS=5          # 训练轮次
+TRAIN_EPOCHS=1          # 训练轮次
 LOGGING_STEPS=100       # 记录日志步数
 CKPT_SAVE_STEPS=15000    # ckpt保存步数
 
-SEED=12
+SEED=43
 DS_DTYPE="fp16" # [fp16, bf16]
 RESUME="False"
 
 # 数据
 MODE="sft" # [ptm, sft, rm, rl]
 DATASET_DIR_OR_PATH="data/sft_train/sft_data.jsonl"
-BASE_MODEL_PATH="outputs/ckpt/ptm_tiny_llm_92m_epoch5/last_ptm_model"
+BASE_MODEL_PATH="outputs/ckpt/ptm_tiny_llm_92m_epoch1/last_ptm_model"
+TOKENIZER_MODEL_PATH="/home/huihui43/project/tiny-llm-zh/utils/chatglm3_tokenizer"
 
 MODEL_SIZE="92m" # [16m, 42m, 92m, 210m, 440m]
 MODEL_NAME="${MODE}_tiny_llm_${MODEL_SIZE}"
@@ -202,6 +203,7 @@ SCRIPT_ARGS=" \
     --dataset_dir_or_path ${DATASET_DIR_OR_PATH} \
     --resume ${RESUME} \
     --base_model_path ${BASE_MODEL_PATH} \
+    --tokenizer_path ${TOKENIZER_MODEL_PATH}
 "
 
 DISTRIBUTED_ARGS=" \
@@ -221,7 +223,7 @@ fi
 # 所有参数
 ALL_ARGS=" $GPT_ARGS $TRAIN_ARGS $SCRIPT_ARGS "
 
-LAUNCHER="torchrun $DISTRIBUTED_ARGS train/sft_train.py "
+LAUNCHER="torchrun $DISTRIBUTED_ARGS -m train.sft_train "
 
 export CMD="$LAUNCHER $ALL_ARGS"
 echo $CMD

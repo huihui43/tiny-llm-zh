@@ -116,7 +116,7 @@ class SFTDataset(Dataset):
         data_path,
         tokenizer,
         max_length=256,
-        system: str = "你是由wdndev开发的个人助手。",
+        system: str = "你是由dddking开发的个人助手。",
     ):
         super(SFTDataset, self).__init__()
         self.data = []
